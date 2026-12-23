@@ -1,0 +1,67 @@
+name: Build Leiku iOS IPA (Sideload)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "godot/**"
+      - ".github/workflows/build-ios-ipa.yml"
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    env:
+      GODOT_VERSION: "4.8-stable"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download Godot ${{ env.GODOT_VERSION }} and iOS export templates
+        run: |
+          set -e
+          curl -sSL "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_macos.universal.zip" -o godot.zip
+          unzip -q godot.zip -d /Applications/
+          curl -sSL "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz" -o templates.tpz
+          TPL_DIR="$HOME/Library/Application Support/Godot/export_templates/${GODOT_VERSION//-/.}"
+          mkdir -p "$TPL_DIR"
+          unzip -q templates.tpz -d templates_tmp
+          mv templates_tmp/templates/* "$TPL_DIR/"
+
+      - name: Import Godot project resources
+        working-directory: godot
+        run: |
+          /Applications/Godot.app/Contents/MacOS/Godot --headless --import --quit
+
+      - name: Export Xcode project from Godot
+        working-directory: godot
+        run: |
+          mkdir -p build_ios
+          /Applications/Godot.app/Contents/MacOS/Godot --headless --export-release "iOS" build_ios/Leiku.xcodeproj
+
+      - name: Compile unsigned iOS .app with Xcode
+        working-directory: godot/build_ios
+        run: |
+          xcodebuild \
+            -project Leiku.xcodeproj \
+            -scheme Leiku \
+            -configuration Release \
+            -sdk iphoneos \
+            -arch arm64 \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CONFIGURATION_BUILD_DIR="$PWD/out" \
+            build
+
+      - name: Package unsigned Leiku.ipa for sideloading
+        working-directory: godot/build_ios
+        run: |
+          mkdir -p Payload
+          cp -R out/Leiku.app Payload/
+          zip -r -y Leiku.ipa Payload
+
+      - name: Upload Leiku.ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Leiku-iOS-IPA
+          path: godot/build_ios/Leiku.ipa
