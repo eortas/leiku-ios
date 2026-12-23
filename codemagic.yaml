@@ -1,0 +1,51 @@
+workflows:
+  leiku-ios-ipa:
+    name: Build Leiku iOS IPA (Sideload)
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+      vars:
+        GODOT_VERSION: "4.8-stable"
+    scripts:
+      - name: Download Godot 4.8 and iOS export templates
+        script: |
+          set -e
+          ARCH="$(uname -m)"
+          curl -fSL "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_macos.${ARCH}.zip" -o godot.zip
+          unzip -q godot.zip -d /Applications/
+          curl -fSL "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz" -o templates.tpz
+          TPL_DIR="$HOME/Library/Application Support/Godot/export_templates/${GODOT_VERSION//-/.}"
+          mkdir -p "$TPL_DIR"
+          unzip -q templates.tpz -d templates_tmp
+          mv templates_tmp/templates/* "$TPL_DIR/"
+
+      - name: Import Godot project and export Xcode project
+        script: |
+          set -e
+          cd godot
+          /Applications/Godot.app/Contents/MacOS/Godot --headless --import --quit
+          mkdir -p build_ios
+          /Applications/Godot.app/Contents/MacOS/Godot --headless --export-release "iOS" build_ios/Leiku.xcodeproj
+
+      - name: Build unsigned Leiku.ipa for sideloading
+        script: |
+          set -e
+          cd godot/build_ios
+          xcodebuild \
+            -project Leiku.xcodeproj \
+            -scheme Leiku \
+            -configuration Release \
+            -sdk iphoneos \
+            -arch arm64 \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CONFIGURATION_BUILD_DIR="$PWD/out" \
+            build
+          mkdir -p Payload
+          cp -R out/Leiku.app Payload/
+          zip -r -y Leiku.ipa Payload
+          ls -lh Leiku.ipa
+    artifacts:
+      - godot/build_ios/Leiku.ipa
