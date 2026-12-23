@@ -657,14 +657,19 @@ func _build_polaroid_card(slot: int, suspect_id: int, is_victim: bool, clue_text
 	note_panel.add_theme_stylebox_override("panel", n_sb)
 	stack.add_child(note_panel)
 
-	var clue_lbl := Label.new()
-	clue_lbl.text = clue_text
-	clue_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	clue_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	clue_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	clue_lbl.add_theme_font_override("font", GameData.get_font("Inter-SemiBold.otf"))
-	clue_lbl.add_theme_font_size_override("font_size", 12)
-	clue_lbl.add_theme_color_override("font_color", Color("#24191c"))
+	var clue_lbl := RichTextLabel.new()
+	clue_lbl.bbcode_enabled = true
+	clue_lbl.scroll_active = false
+	clue_lbl.fit_content = true
+	clue_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	clue_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	clue_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	clue_lbl.add_theme_font_override("normal_font", GameData.get_font("Inter-Medium.otf"))
+	clue_lbl.add_theme_font_override("bold_font", GameData.get_font("Inter-Black.otf"))
+	clue_lbl.add_theme_font_size_override("normal_font_size", 12)
+	clue_lbl.add_theme_font_size_override("bold_font_size", 12)
+	clue_lbl.add_theme_color_override("default_color", Color("#24191c"))
+	clue_lbl.text = "[center]" + _format_clue_bbcode(clue_text) + "[/center]"
 	note_panel.add_child(clue_lbl)
 
 	var hit := Button.new()
@@ -945,6 +950,18 @@ func _refresh_tool_buttons() -> void:
 			b.modulate = Color(0.75, 0.80, 0.88, 0.82)
 
 
+func _format_clue_bbcode(raw: String) -> String:
+	# Convertimos *palabra* en [b]palabra[/b] para mostrar negritas limpias en las fichas
+	var parts := raw.split("*")
+	var out := ""
+	for i in range(parts.size()):
+		if i % 2 == 1:
+			out += "[b]" + parts[i] + "[/b]"
+		else:
+			out += parts[i]
+	return out
+
+
 func _refresh_polaroids() -> void:
 	var placed: Dictionary = {}
 	for st in _grid_state:
@@ -962,7 +979,7 @@ func _refresh_polaroids() -> void:
 		var n_sb: StyleBoxFlat = ref["note_sb"]
 		var portrait: TextureRect = ref["portrait"]
 		var check_bg: Control = ref["check_bg"]
-		var clue_lbl: Label = ref["clue_lbl"]
+		var clue_lbl: RichTextLabel = ref["clue_lbl"]
 
 		check_bg.visible = is_placed
 		portrait.modulate = Color(0.55, 0.52, 0.50, 1.0) if is_placed else Color.WHITE
@@ -981,7 +998,7 @@ func _refresh_polaroids() -> void:
 			tab_sb.bg_color = Color("#2a1c22")
 
 		n_sb.bg_color = Color("#c8bea9") if is_placed else Color("#f4ead8")
-		clue_lbl.add_theme_color_override("font_color", Color("#4a3d38") if is_placed else Color("#24191c"))
+		clue_lbl.add_theme_color_override("default_color", Color("#4a3d38") if is_placed else Color("#24191c"))
 		ref["photo_panel"].queue_redraw()
 		ref["tab_panel"].queue_redraw()
 

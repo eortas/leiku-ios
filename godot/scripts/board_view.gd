@@ -392,7 +392,7 @@ func _draw() -> void:
 	_draw_thick_wall_v(rect.position.x, rect.position.y, rect.end.y, wall_t, wcols)
 	_draw_thick_wall_v(rect.end.x, rect.position.y, rect.end.y, wall_t, wcols)
 
-	# Ventanas exteriores
+	# Ventanas exteriores (codificación exacta del binario: 0=TOP, 1=BOTTOM, 2=LEFT, 3=RIGHT)
 	for w in windows:
 		if w.size() < 3:
 			continue
@@ -404,23 +404,23 @@ func _draw() -> void:
 		var m := cell_sz * 0.14
 		var wt := wall_t * 0.84
 		var win_fill := Color("#fef3c7") if theme_idx in [4, 7, 9] else Color("#60d5ff")
-		if side == 0:
+		if side == 0: # TOP
 			var wr_r := Rect2(x + m, y - wt * 0.5, cell_sz - m * 2.0, wt)
 			draw_rect(wr_r, win_fill, true)
 			draw_rect(wr_r, Color.WHITE, false, 1.4)
 			draw_line(Vector2(x + cell_sz * 0.5, wr_r.position.y), Vector2(x + cell_sz * 0.5, wr_r.end.y), wcols[0], 2.0)
-		elif side == 1:
-			var wr_r := Rect2(x + cell_sz - wt * 0.5, y + m, wt, cell_sz - m * 2.0)
-			draw_rect(wr_r, win_fill, true)
-			draw_rect(wr_r, Color.WHITE, false, 1.4)
-			draw_line(Vector2(wr_r.position.x, y + cell_sz * 0.5), Vector2(wr_r.end.x, y + cell_sz * 0.5), wcols[0], 2.0)
-		elif side == 2:
+		elif side == 1: # BOTTOM
 			var wr_r := Rect2(x + m, y + cell_sz - wt * 0.5, cell_sz - m * 2.0, wt)
 			draw_rect(wr_r, win_fill, true)
 			draw_rect(wr_r, Color.WHITE, false, 1.4)
 			draw_line(Vector2(x + cell_sz * 0.5, wr_r.position.y), Vector2(x + cell_sz * 0.5, wr_r.end.y), wcols[0], 2.0)
-		elif side == 3:
+		elif side == 2: # LEFT
 			var wr_r := Rect2(x - wt * 0.5, y + m, wt, cell_sz - m * 2.0)
+			draw_rect(wr_r, win_fill, true)
+			draw_rect(wr_r, Color.WHITE, false, 1.4)
+			draw_line(Vector2(wr_r.position.x, y + cell_sz * 0.5), Vector2(wr_r.end.x, y + cell_sz * 0.5), wcols[0], 2.0)
+		elif side == 3: # RIGHT
+			var wr_r := Rect2(x + cell_sz - wt * 0.5, y + m, wt, cell_sz - m * 2.0)
 			draw_rect(wr_r, win_fill, true)
 			draw_rect(wr_r, Color.WHITE, false, 1.4)
 			draw_line(Vector2(wr_r.position.x, y + cell_sz * 0.5), Vector2(wr_r.end.x, y + cell_sz * 0.5), wcols[0], 2.0)
