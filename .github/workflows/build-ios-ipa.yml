@@ -9,7 +9,7 @@ on:
 
 jobs:
   build-ios:
-    runs-on: macos-latest
+    runs-on: macos-15
     env:
       GODOT_VERSION: "4.8-stable"
     steps:
@@ -19,9 +19,10 @@ jobs:
       - name: Download Godot ${{ env.GODOT_VERSION }} and iOS export templates
         run: |
           set -e
-          curl -sSL "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_macos.universal.zip" -o godot.zip
+          ARCH="$(uname -m)"
+          curl -fSL "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_macos.${ARCH}.zip" -o godot.zip
           unzip -q godot.zip -d /Applications/
-          curl -sSL "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz" -o templates.tpz
+          curl -fSL "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz" -o templates.tpz
           TPL_DIR="$HOME/Library/Application Support/Godot/export_templates/${GODOT_VERSION//-/.}"
           mkdir -p "$TPL_DIR"
           unzip -q templates.tpz -d templates_tmp
