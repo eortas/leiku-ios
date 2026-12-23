@@ -1,13 +1,13 @@
 extends Control
 
-# Interfaz nativa de Leiku fiel al layout exacto de Switch / Android (MurdoSX)
+# Interfaz nativa de Leiku con identidad visual propia: Dossier Burdeos y Crema
 
 const PIN_COLORS: Array[Color] = [
-	Color("#22c55e"), Color("#ef4444"), Color("#3b82f6"), Color("#f59e0b"),
-	Color("#a855f7"), Color("#ec4899"), Color("#14b8a6"), Color("#eab308")
+	Color("#8c213d"), Color("#c9884a"), Color("#5c4738"), Color("#6b2d42"),
+	Color("#a3552a"), Color("#4a3b40"), Color("#7c5c32"), Color("#991b3a")
 ]
 
-const CARD_ANGLES: Array[float] = [-2.2, 1.8, -1.6, 2.0, -1.4, 2.1, -2.0, 1.5]
+const CARD_ANGLES: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 
 var _root_margin: MarginContainer
 var _bg_rect: TextureRect
@@ -556,41 +556,60 @@ func _start_rush() -> void:
 
 
 func _build_polaroid_card(slot: int, suspect_id: int, is_victim: bool, clue_text: String) -> Control:
-	# Contenedor completo: Polaroid inclinada + chincheta + nota de papel de pista debajo
+	# Ficha de Expediente (Dossier Burdeos y Crema): tarjeta recta con pestaña superior de archivo,
+	# marco carbón/bronce y nota en papel marfil (identidad propia de Leiku, distinta a Polaroids de MurdoSX)
 	var card := Control.new()
 	card.custom_minimum_size = Vector2(142, 246)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.pivot_offset = Vector2(71, 110)
-	card.rotation_degrees = CARD_ANGLES[slot % CARD_ANGLES.size()]
 
 	var stack := VBoxContainer.new()
 	stack.set_anchors_preset(Control.PRESET_FULL_RECT)
 	stack.add_theme_constant_override("separation", 0)
 	card.add_child(stack)
 
-	# Marco blanco de la Polaroid (rojo si es víctima, borde dorado si está seleccionado)
+	# Pestaña superior de expediente (#01 Nombre)
+	var tab_panel := PanelContainer.new()
+	var tab_sb := StyleBoxFlat.new()
+	tab_sb.bg_color = Color("#7a1c34") if is_victim else Color("#2a1c22")
+	tab_sb.border_color = Color("#e6b173")
+	tab_sb.border_width_top = 2
+	tab_sb.border_width_left = 2
+	tab_sb.border_width_right = 2
+	tab_sb.corner_radius_top_left = 8
+	tab_sb.corner_radius_top_right = 8
+	tab_sb.content_margin_left = 6
+	tab_sb.content_margin_right = 6
+	tab_sb.content_margin_top = 3
+	tab_sb.content_margin_bottom = 3
+	tab_panel.add_theme_stylebox_override("panel", tab_sb)
+	stack.add_child(tab_panel)
+
+	var nm_lbl := Label.new()
+	nm_lbl.text = "#%02d · %s" % [slot + 1, GameData.get_suspect_name(suspect_id)]
+	nm_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	nm_lbl.clip_text = true
+	nm_lbl.add_theme_font_override("font", GameData.get_font("Inter-Black.otf"))
+	nm_lbl.add_theme_font_size_override("font_size", 12)
+	nm_lbl.add_theme_color_override("font_color", Color("#f7ebd8"))
+	tab_panel.add_child(nm_lbl)
+
+	# Cuerpo del retrato enmarcado en carbón cálido y cobre
 	var photo_panel := PanelContainer.new()
 	var p_sb := StyleBoxFlat.new()
-	p_sb.bg_color = Color("#f8f5ee")
-	p_sb.border_color = Color("#ef4444") if is_victim else Color("#d6d0c4")
-	p_sb.set_border_width_all(4 if is_victim else 2)
-	p_sb.set_corner_radius_all(4)
-	p_sb.set_content_margin_all(6)
+	p_sb.bg_color = Color("#1b1417")
+	p_sb.border_color = Color("#b2294b") if is_victim else Color("#c9884a")
+	p_sb.set_border_width_all(3 if is_victim else 2)
+	p_sb.set_content_margin_all(5)
 	p_sb.shadow_color = Color(0, 0, 0, 0.45)
-	p_sb.shadow_size = 6
-	p_sb.shadow_offset = Vector2(2, 4)
+	p_sb.shadow_size = 5
+	p_sb.shadow_offset = Vector2(0, 3)
 	photo_panel.add_theme_stylebox_override("panel", p_sb)
 	stack.add_child(photo_panel)
 
-	var p_v := VBoxContainer.new()
-	p_v.add_theme_constant_override("separation", 3)
-	photo_panel.add_child(p_v)
-
-	# Retrato del sospechoso + overlay verde ✓ cuando está colocado
 	var img_box := Control.new()
-	img_box.custom_minimum_size = Vector2(0, 96)
+	img_box.custom_minimum_size = Vector2(0, 94)
 	img_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	p_v.add_child(img_box)
+	photo_panel.add_child(img_box)
 
 	var portrait := TextureRect.new()
 	portrait.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -604,13 +623,13 @@ func _build_polaroid_card(slot: int, suspect_id: int, is_victim: bool, clue_text
 	check_bg.set_anchors_preset(Control.PRESET_CENTER)
 	check_bg.offset_left = -26
 	check_bg.offset_right = 26
-	check_bg.offset_top = -26
-	check_bg.offset_bottom = 26
+	check_bg.offset_top = -20
+	check_bg.offset_bottom = 20
 	var chk_sb := StyleBoxFlat.new()
-	chk_sb.bg_color = Color("#16a34a")
-	chk_sb.border_color = Color.WHITE
-	chk_sb.set_border_width_all(3)
-	chk_sb.set_corner_radius_all(26)
+	chk_sb.bg_color = Color("#166534")
+	chk_sb.border_color = Color("#f4ead8")
+	chk_sb.set_border_width_all(2)
+	chk_sb.set_corner_radius_all(6)
 	check_bg.add_theme_stylebox_override("panel", chk_sb)
 	img_box.add_child(check_bg)
 
@@ -619,32 +638,22 @@ func _build_polaroid_card(slot: int, suspect_id: int, is_victim: bool, clue_text
 	check_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	check_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	check_lbl.add_theme_font_override("font", GameData.get_font("Inter-Black.otf"))
-	check_lbl.add_theme_font_size_override("font_size", 28)
-	check_lbl.add_theme_color_override("font_color", Color.WHITE)
+	check_lbl.add_theme_font_size_override("font_size", 24)
+	check_lbl.add_theme_color_override("font_color", Color("#f4ead8"))
 	check_bg.add_child(check_lbl)
 
-	# Nombre del sospechoso en negrita oscura bajo la foto
-	var nm_lbl := Label.new()
-	nm_lbl.text = GameData.get_suspect_name(suspect_id)
-	nm_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	nm_lbl.clip_text = true
-	nm_lbl.add_theme_font_override("font", GameData.get_font("Inter-Black.otf"))
-	nm_lbl.add_theme_font_size_override("font_size", 14)
-	nm_lbl.add_theme_color_override("font_color", Color("#991b1b") if is_victim else Color("#111827"))
-	p_v.add_child(nm_lbl)
-
-	# Nota de papel crema con la pista pegada justo debajo de la Polaroid
+	# Nota de pista en papel marfil cálido con borde cobre
 	var note_panel := PanelContainer.new()
 	note_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var n_sb := StyleBoxFlat.new()
-	n_sb.bg_color = Color("#f6f0e1")
-	n_sb.border_color = Color("#d1c7b2")
-	n_sb.set_border_width_all(1)
-	n_sb.set_corner_radius_all(3)
+	n_sb.bg_color = Color("#f4ead8")
+	n_sb.border_color = Color("#c9884a")
+	n_sb.border_width_left = 2
+	n_sb.border_width_right = 2
+	n_sb.border_width_bottom = 2
+	n_sb.corner_radius_bottom_left = 8
+	n_sb.corner_radius_bottom_right = 8
 	n_sb.set_content_margin_all(6)
-	n_sb.shadow_color = Color(0, 0, 0, 0.38)
-	n_sb.shadow_size = 5
-	n_sb.shadow_offset = Vector2(2, 3)
 	note_panel.add_theme_stylebox_override("panel", n_sb)
 	stack.add_child(note_panel)
 
@@ -655,25 +664,9 @@ func _build_polaroid_card(slot: int, suspect_id: int, is_victim: bool, clue_text
 	clue_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	clue_lbl.add_theme_font_override("font", GameData.get_font("Inter-SemiBold.otf"))
 	clue_lbl.add_theme_font_size_override("font_size", 12)
-	clue_lbl.add_theme_color_override("font_color", Color("#1e293b"))
+	clue_lbl.add_theme_color_override("font_color", Color("#24191c"))
 	note_panel.add_child(clue_lbl)
 
-	# Chincheta de color en la parte superior central
-	var pin := Panel.new()
-	pin.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	pin.offset_left = -7
-	pin.offset_right = 7
-	pin.offset_top = -5
-	pin.offset_bottom = 9
-	var pin_sb := StyleBoxFlat.new()
-	pin_sb.bg_color = PIN_COLORS[slot % PIN_COLORS.size()]
-	pin_sb.border_color = Color(0, 0, 0, 0.45)
-	pin_sb.set_border_width_all(1)
-	pin_sb.set_corner_radius_all(7)
-	pin.add_theme_stylebox_override("panel", pin_sb)
-	card.add_child(pin)
-
-	# Botón invisible para seleccionar sospechoso
 	var hit := Button.new()
 	hit.set_anchors_preset(Control.PRESET_FULL_RECT)
 	hit.flat = true
@@ -693,6 +686,8 @@ func _build_polaroid_card(slot: int, suspect_id: int, is_victim: bool, clue_text
 		"card": card,
 		"photo_panel": photo_panel,
 		"photo_sb": p_sb,
+		"tab_sb": tab_sb,
+		"tab_panel": tab_panel,
 		"portrait": portrait,
 		"check_bg": check_bg,
 		"note_sb": n_sb,
@@ -963,27 +958,32 @@ func _refresh_polaroids() -> void:
 		var is_sel := (slot == _selected_suspect)
 
 		var p_sb: StyleBoxFlat = ref["photo_sb"]
+		var tab_sb: StyleBoxFlat = ref["tab_sb"]
 		var n_sb: StyleBoxFlat = ref["note_sb"]
 		var portrait: TextureRect = ref["portrait"]
 		var check_bg: Control = ref["check_bg"]
 		var clue_lbl: Label = ref["clue_lbl"]
 
 		check_bg.visible = is_placed
-		portrait.modulate = Color(0.55, 0.58, 0.65, 1.0) if is_placed else Color.WHITE
+		portrait.modulate = Color(0.55, 0.52, 0.50, 1.0) if is_placed else Color.WHITE
 
 		if is_sel:
-			p_sb.border_color = Color("#facc15")
-			p_sb.set_border_width_all(5)
-		elif is_victim:
-			p_sb.border_color = Color("#ef4444")
+			p_sb.border_color = Color("#e6b173")
 			p_sb.set_border_width_all(4)
+			tab_sb.bg_color = Color("#a85528")
+		elif is_victim:
+			p_sb.border_color = Color("#b2294b")
+			p_sb.set_border_width_all(3)
+			tab_sb.bg_color = Color("#7a1c34")
 		else:
-			p_sb.border_color = Color("#94a3b8") if is_placed else Color("#d6d0c4")
+			p_sb.border_color = Color("#7c6858") if is_placed else Color("#c9884a")
 			p_sb.set_border_width_all(2)
+			tab_sb.bg_color = Color("#2a1c22")
 
-		n_sb.bg_color = Color("#a8b2bf") if is_placed else Color("#f6f0e1")
-		clue_lbl.add_theme_color_override("font_color", Color("#334155") if is_placed else Color("#111827"))
+		n_sb.bg_color = Color("#c8bea9") if is_placed else Color("#f4ead8")
+		clue_lbl.add_theme_color_override("font_color", Color("#4a3d38") if is_placed else Color("#24191c"))
 		ref["photo_panel"].queue_redraw()
+		ref["tab_panel"].queue_redraw()
 
 
 func _push_history() -> void:

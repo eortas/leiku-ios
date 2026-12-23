@@ -208,10 +208,10 @@ func _get_floor_tex(g_room_id: int, room_idx: int, tile_var: int, theme_idx: int
 
 
 func _wall_colors(theme_idx: int) -> Array[Color]:
-	# Madera cálida en Escritorio(4), Piratas(7), Salvaje Oeste(9); pizarra oscura en el resto
+	# Identidad Leiku Dossier Burdeos y Crema: caoba vino oscuro con bisel cobre/bronce
 	if theme_idx in [4, 7, 9]:
-		return [Color("#5c3a1e"), Color("#c4935a"), Color("#3b2310")]
-	return [Color("#172238"), Color("#84a3c9"), Color("#0b111e")]
+		return [Color("#4a2518"), Color("#d49a62"), Color("#241009")]
+	return [Color("#361520"), Color("#c9884a"), Color("#18080e")]
 
 
 func _draw_thick_wall_h(x1: float, x2: float, y: float, thickness: float, cols: Array[Color]) -> void:
@@ -263,12 +263,12 @@ func _draw() -> void:
 		var r_rect := Rect2(rx - 12.0, ry - 12.0, 24.0, 24.0)
 		var r_active := (i == active_r)
 		var r_sb := StyleBoxFlat.new()
-		r_sb.bg_color = Color("#facc15") if r_active else Color(0.08, 0.10, 0.16, 0.88)
-		r_sb.border_color = Color("#fef08a") if r_active else Color(0.5, 0.55, 0.65, 0.5)
+		r_sb.bg_color = Color("#8c213d") if r_active else Color(0.11, 0.08, 0.09, 0.92)
+		r_sb.border_color = Color("#e6b173") if r_active else Color(0.79, 0.53, 0.29, 0.55)
 		r_sb.set_border_width_all(1)
 		r_sb.set_corner_radius_all(5)
 		draw_style_box(r_sb, r_rect)
-		draw_string(coord_font, Vector2(rx - 4.5, ry + 5.0), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#111827") if r_active else Color.WHITE)
+		draw_string(coord_font, Vector2(rx - 4.5, ry + 5.0), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#f7ebd8"))
 
 		# Columna i+1 abajo
 		var cx := rect.position.x + (i + 0.5) * cell_sz
@@ -276,15 +276,15 @@ func _draw() -> void:
 		var c_rect := Rect2(cx - 12.0, cy - 11.0, 24.0, 22.0)
 		var c_active := (i == active_c)
 		var c_sb := StyleBoxFlat.new()
-		c_sb.bg_color = Color("#facc15") if c_active else Color(0.08, 0.10, 0.16, 0.88)
-		c_sb.border_color = Color("#fef08a") if c_active else Color(0.5, 0.55, 0.65, 0.5)
+		c_sb.bg_color = Color("#8c213d") if c_active else Color(0.11, 0.08, 0.09, 0.92)
+		c_sb.border_color = Color("#e6b173") if c_active else Color(0.79, 0.53, 0.29, 0.55)
 		c_sb.set_border_width_all(1)
 		c_sb.set_corner_radius_all(5)
 		draw_style_box(c_sb, c_rect)
-		draw_string(coord_font, Vector2(cx - 4.5, cy + 5.0), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#111827") if c_active else Color.WHITE)
+		draw_string(coord_font, Vector2(cx - 4.5, cy + 5.0), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#f7ebd8"))
 
 	# Etiqueta COLUMNS debajo de los números
-	draw_string(coord_font, Vector2(rect.position.x + rect.size.x * 0.5 - 32.0, rect.end.y + 40.0), "COLUMNS", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("#fde047"))
+	draw_string(coord_font, Vector2(rect.position.x + rect.size.x * 0.5 - 32.0, rect.end.y + 40.0), "COLUMNS", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("#e6b173"))
 
 	# Calculamos iluminación real 3x3 alrededor de L, M, _ dentro de la misma sala
 	var lit_mask: PackedByteArray = PackedByteArray()
@@ -476,15 +476,15 @@ func _draw() -> void:
 					draw_rect(m_rect, m_col, false, 1.2)
 
 		if idx == hover_idx:
-			draw_rect(cell_rect.grow(-wall_t * 0.52), Color("#facc15"), false, 3.2)
+			draw_rect(cell_rect.grow(-wall_t * 0.52), Color("#e6b173"), false, 3.2)
 		if idx == hint_idx and hint_timer > 0.0:
-			draw_rect(cell_rect, Color(1.0, 0.84, 0.20, 0.42), true)
-			draw_rect(cell_rect, Color("#fde047"), false, 4.0)
+			draw_rect(cell_rect, Color(0.90, 0.69, 0.45, 0.42), true)
+			draw_rect(cell_rect, Color("#e6b173"), false, 4.0)
 		if idx == wrong_idx and wrong_timer > 0.0:
-			draw_rect(cell_rect, Color(1.0, 0.20, 0.30, 0.48), true)
-			draw_rect(cell_rect, Color("#ff3b5c"), false, 4.0)
+			draw_rect(cell_rect, Color(0.75, 0.14, 0.28, 0.48), true)
+			draw_rect(cell_rect, Color("#e11d48"), false, 4.0)
 
-	# 5. Pastillas oscuras de nombre de sala (borde inferior de cada sala como en 03_theme_pirates.jpg)
+	# 5. Pastillas editoriales burdeos-carbón con borde cobre para los nombres de sala
 	var pill_font := GameData.get_font("Inter-SemiBold.otf")
 	var pill_sz := clampi(int(cell_sz * 0.15), 10, 13)
 	for room_idx in room_cells.keys():
@@ -506,9 +506,9 @@ func _draw() -> void:
 		var pill_h := text_sz.y + 5.0
 		var pill_rect := Rect2(anchor_pt - Vector2(pill_w * 0.5, pill_h * 0.5), Vector2(pill_w, pill_h))
 		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.08, 0.09, 0.14, 0.92)
-		sb.border_color = Color(0.65, 0.70, 0.78, 0.65)
+		sb.bg_color = Color(0.13, 0.07, 0.10, 0.94)
+		sb.border_color = Color("#c9884a")
 		sb.set_border_width_all(1)
-		sb.set_corner_radius_all(8)
+		sb.set_corner_radius_all(6)
 		draw_style_box(sb, pill_rect)
-		draw_string(pill_font, Vector2(pill_rect.position.x + 7.0, pill_rect.end.y - 4.5), r_name, HORIZONTAL_ALIGNMENT_LEFT, -1, pill_sz, Color.WHITE)
+		draw_string(pill_font, Vector2(pill_rect.position.x + 7.0, pill_rect.end.y - 4.5), r_name, HORIZONTAL_ALIGNMENT_LEFT, -1, pill_sz, Color("#f7ebd8"))
