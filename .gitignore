@@ -1,0 +1,7 @@
+# Carpetas locales que no forman parte del repositorio leiku-ios
+assets_leiku/
+build/
+catalog/
+original/
+pwa/
+tools/
